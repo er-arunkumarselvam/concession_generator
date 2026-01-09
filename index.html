@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Generate Indian Railway Medical Travel Concession Certificates">
+    <title>Railway Medical Concession Certificate Generator</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Mode Switcher -->
+        <div class="mode-switcher">
+            <button class="mode-tab active" data-mode="create" id="createModeTab">
+                <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M12 5v14M5 12h14"></path>
+                </svg>
+                Create New Certificate
+            </button>
+            <button class="mode-tab" data-mode="upload" id="uploadModeTab">
+                <svg class="tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"></path>
+                </svg>
+                Upload & Edit Certificate
+            </button>
+        </div>
+
+        <main class="main-content">
+            <!-- Upload Mode -->
+            <div class="upload-section hidden" id="uploadSection">
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"></path>
+                    </svg>
+                    <h3 class="upload-title">Upload Certificate PDF</h3>
+                    <p class="upload-description">Drag and drop your PDF file here, or click to browse</p>
+                    <input type="file" id="pdfFileInput" accept=".pdf" class="file-input" aria-label="Upload PDF file">
+                    <button type="button" class="btn btn-secondary" id="browseBtn">Browse Files</button>
+                    <p class="upload-hint">Supported format: PDF (text-based, not scanned images)</p>
+                </div>
+                <div class="upload-progress hidden" id="uploadProgress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">Extracting data from PDF...</p>
+                </div>
+                <div class="upload-success hidden" id="uploadSuccess">
+                    <svg class="success-icon" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 11-5.93-9.14"></path>
+                        <path d="M22 4L12 14.01l-3-3"></path>
+                    </svg>
+                    <p class="success-message">PDF data extracted successfully! Review and edit the form below.</p>
+                </div>
+            </div>
+
+            <!-- Form Section (Both Modes) -->
+            <form id="certificateForm" class="form" novalidate>
+
+                <!-- Journey Type -->
+                <fieldset class="form-section">
+                    <legend class="section-title">Journey Type</legend>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="journeyType" value="outward" checked required>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Outward Journey</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="journeyType" value="return" required>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Return Journey</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Patient Details -->
+                <fieldset class="form-section">
+                    <legend class="section-title">Patient Details</legend>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="patientName" class="label">Patient Name <span class="required">*</span></label>
+                            <input type="text" id="patientName" name="patientName" class="input"
+                                placeholder="e.g., Mr.Ram Kumar" required aria-required="true">
+                            <span class="error-message" id="patientNameError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fatherName" class="label">Father's Name <span class="required">*</span></label>
+                            <input type="text" id="fatherName" name="fatherName" class="input"
+                                placeholder="e.g., Mr.Raman" required aria-required="true">
+                            <span class="error-message" id="fatherNameError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ncNumber" class="label">N.C. Number <span class="required">*</span></label>
+                            <input type="text" id="ncNumber" name="ncNumber" class="input" placeholder="e.g., 401/26"
+                                required aria-required="true">
+                            <span class="error-message" id="ncNumberError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="age" class="label">Age <span class="required">*</span></label>
+                            <input type="number" id="age" name="age" class="input" placeholder="e.g., 38" min="1"
+                                max="120" required aria-required="true">
+                            <span class="error-message" id="ageError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender" class="label">Gender <span class="required">*</span></label>
+                            <select id="gender" name="gender" class="input" required aria-required="true">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span class="error-message" id="genderError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diseaseType" class="label">Disease Type <span class="required">*</span></label>
+                            <input type="text" id="diseaseType" name="diseaseType" class="input" list="diseaseOptions"
+                                placeholder="Select or type disease" required aria-required="true">
+                            <datalist id="diseaseOptions">
+                                <option value="KIDNEY DISEASE">Kidney Disease</option>
+                                <option value="CANCER">Cancer</option>
+                                <option value="THALASSEMIA">Thalassemia Major</option>
+                                <option value="HEART">Heart (for operation)</option>
+                                <option value="T.B">T.B. (Tuberculosis)</option>
+                                <option value="LUPAS VALGARIS">Lupas Valgaris</option>
+                                <option value="LEPROSY">Non-infections Leprosy</option>
+                                <option value="HAEMOPHILIA">Haemophilia</option>
+                                <option value="AIDS">AIDS</option>
+                                <option value="DIALYSIS">Kidney Dialysis</option>
+                                <option value="KIDNEY TRANSPLANT">Kidney Transplant</option>
+                                <option value="SICKLE CELL ANAEMIA">Sickle Cell Anaemia</option>
+                                <option value="APLASTIC ANAEMIA">Aplastic Anaemia</option>
+                            </datalist>
+                            <span class="error-message" id="diseaseTypeError"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Attender Information -->
+                <fieldset class="form-section">
+                    <legend class="section-title">Attender Information</legend>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="attender" value="with" checked required>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">With Attender</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="attender" value="without" required>
+                            <span class="radio-custom"></span>
+                            <span class="radio-text">Without Attender</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Hospital & Station Details -->
+                <fieldset class="form-section">
+                    <legend class="section-title">Hospital & Station Details</legend>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="hospitalName" class="label">Hospital Name <span
+                                    class="required">*</span></label>
+                            <input type="text" id="hospitalName" name="hospitalName" class="input"
+                                placeholder="e.g., Govt.Stanley Hospital" required aria-required="true">
+                            <span class="error-message" id="hospitalNameError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stationName" class="label">Station Name <span class="required">*</span></label>
+                            <input type="text" id="stationName" name="stationName" class="input"
+                                placeholder="e.g., Thanjavur" required aria-required="true">
+                            <span class="error-message" id="stationNameError"></span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="railwayZone" class="label">Railway Zone <span class="required">*</span></label>
+                            <select id="railwayZone" name="railwayZone" class="input" required aria-required="true">
+                                <option value="">Select Railway Zone</option>
+                                <option value="Southern">Southern Railway</option>
+                                <option value="Northern">Northern Railway</option>
+                            </select>
+                            <span class="error-message" id="railwayZoneError"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Journey Details -->
+                <fieldset class="form-section">
+                    <legend class="section-title">Journey Details</legend>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="fromStation" class="label">From (Station) <span
+                                    class="required">*</span></label>
+                            <input type="text" id="fromStation" name="fromStation" class="input"
+                                placeholder="e.g., THANJAVUR" required aria-required="true">
+                            <span class="error-message" id="fromStationError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="toStation" class="label">To (Station) <span class="required">*</span></label>
+                            <input type="text" id="toStation" name="toStation" class="input"
+                                placeholder="e.g., CHENNAI EGMORE" required aria-required="true">
+                            <span class="error-message" id="toStationError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="place" class="label">Place <span class="required">*</span></label>
+                            <input type="text" id="place" name="place" class="input" placeholder="e.g., Thanjavur"
+                                required aria-required="true">
+                            <span class="error-message" id="placeError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date" class="label">Date <span class="required">*</span></label>
+                            <input type="date" id="date" name="date" class="input" required aria-required="true">
+                            <span class="error-message" id="dateError"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="clearBtn">
+                        <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2">
+                            </path>
+                        </svg>
+                        Clear Form
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="generateBtn">
+                        <span class="btn-text">Generate Certificate</span>
+                        <span class="btn-loader" style="display: none;">
+                            <span class="spinner"></span>
+                            Generating...
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+    <script src="notifications.js"></script>
+    <script src="pdf-parser.js"></script>
+    <script src="app.js"></script>
+    <script src="pdf-generator.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "railway-medical-concession-generator",
+  "version": "1.0.0",
+  "description": "Indian Railway Medical Travel Concession Certificate Generator",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve -p 3000",
+    "start": "npx serve -p 3000"
+  },
+  "keywords": [
+    "railway",
+    "medical",
+    "concession",
+    "certificate",
+    "pdf"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
+}
