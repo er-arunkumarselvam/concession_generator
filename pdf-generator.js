@@ -294,7 +294,7 @@ function generateReturnCertificate(data) {
     
     <div class="section">
         <div class="bold">The Station Master,</div>
-        <div><span class="bold">MGR Chennai Central</span> (Station)</div>
+        <div><span class="bold">${data.stationName}</span> (Station)</div>
         <div><span class="bold">${data.railwayZone}</span> (Railway)</div>
     </div>
     
