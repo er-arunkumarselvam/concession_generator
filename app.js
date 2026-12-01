@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeDateField();
     attachEventListeners();
     initializeModeSwitcher();
+    syncRadioSelectionState();
 });
 
 /**
@@ -58,13 +59,17 @@ function switchMode(mode) {
     if (mode === 'create') {
         // Create mode: Hide upload, show form
         createTab.classList.add('active');
+        createTab.setAttribute('aria-selected', 'true');
         uploadTab.classList.remove('active');
+        uploadTab.setAttribute('aria-selected', 'false');
         uploadSection.classList.add('hidden');
         form.classList.remove('hidden');
     } else {
         // Upload mode: Show upload, hide form initially
         createTab.classList.remove('active');
+        createTab.setAttribute('aria-selected', 'false');
         uploadTab.classList.add('active');
+        uploadTab.setAttribute('aria-selected', 'true');
         uploadSection.classList.remove('hidden');
         form.classList.remove('hidden'); // Keep form visible for editing extracted data
     }
@@ -103,6 +108,12 @@ function attachEventListeners() {
     inputs.forEach(input => {
         input.addEventListener('blur', () => validateField(input));
         input.addEventListener('input', () => clearFieldError(input));
+        input.addEventListener('change', () => {
+            clearFieldError(input);
+            if (input.type === 'radio') {
+                syncRadioSelectionState();
+            }
+        });
     });
 }
 
@@ -149,7 +160,7 @@ function handleFileUpload(event) {
  */
 async function processUploadedFile(file) {
     // Validate file type
-    if (!file.name.endsWith('.pdf')) {
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
         Notifications.error('Please upload a PDF file');
         return;
     }
@@ -275,7 +286,26 @@ function fillFormWithData(data) {
         if (attenderRadio) attenderRadio.checked = true;
     }
 
+    // Clear stale validation errors on pre-filled fields and sync radio state
+    const form = document.getElementById('certificateForm');
+    if (form) {
+        form.querySelectorAll('input, select').forEach(field => clearFieldError(field));
+    }
+    syncRadioSelectionState();
+
     Notifications.info('Form pre-filled with extracted data. Please review and make any necessary corrections.');
+}
+
+/**
+ * Sync selected styling class on radio button labels
+ */
+function syncRadioSelectionState() {
+    document.querySelectorAll('.radio-label').forEach(label => {
+        const radio = label.querySelector('input[type="radio"]');
+        if (radio) {
+            label.classList.toggle('is-selected', radio.checked);
+        }
+    });
 }
 
 /**
@@ -288,9 +318,14 @@ function clearForm() {
     // Reset to default date
     initializeDateField();
 
-    // Clear all error messages
+    // Clear all error messages and invalid states
     const errorMessages = form.querySelectorAll('.error-message');
     errorMessages.forEach(el => el.textContent = '');
+    form.querySelectorAll('.error, [aria-invalid="true"]').forEach(el => {
+        el.classList.remove('error');
+        el.removeAttribute('aria-invalid');
+    });
+    syncRadioSelectionState();
 
     // Reset upload section if in upload mode
     if (AppState.currentMode === 'upload') {
@@ -337,12 +372,21 @@ function validateForm() {
     const form = document.getElementById('certificateForm');
     const inputs = form.querySelectorAll('input[required], select[required]');
     let isValid = true;
+    let firstInvalidField = null;
 
     inputs.forEach(input => {
         if (!validateField(input)) {
             isValid = false;
+            if (!firstInvalidField) {
+                firstInvalidField = input;
+            }
         }
     });
+
+    if (firstInvalidField) {
+        firstInvalidField.focus({ preventScroll: true });
+        firstInvalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
     return isValid;
 }
@@ -403,6 +447,7 @@ function showFieldError(field, message) {
         errorElement.textContent = message;
     }
     field.classList.add('error');
+    field.setAttribute('aria-invalid', 'true');
 }
 
 /**
@@ -414,6 +459,7 @@ function clearFieldError(field) {
         errorElement.textContent = '';
     }
     field.classList.remove('error');
+    field.removeAttribute('aria-invalid');
 }
 
 /**

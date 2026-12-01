@@ -221,11 +221,11 @@ function extractFormFieldsFromText(text) {
         }
     }
 
-    // Extract Station Name - improved
+    // Extract Station Name - preserve full multi-word station names
     const stationPatterns = [
-        /The Station Master,?\s+([A-Z][A-Za-z\s().]{2,30}?),?\s*\(Station\)/i,
-        /Station Master\s+([A-Z][A-Za-z\s().]{2,30}?),?\s*\(/i,
-        /Station[:\s]+([A-Z][A-Za-z\s().]{2,30})/i
+        /The Station Master,?\s+(.+?)\s*,?\s*\(Station\)/i,
+        /Station Master\s+(.+?)\s*,?\s*\(/i,
+        /Station[:\s]+([A-Za-z0-9][A-Za-z0-9\s.'&\/()-]{1,120}?)(?=\s*\(Station\)|\s+Date|\r?\n|$)/i
     ];
     for (const pattern of stationPatterns) {
         const match = text.match(pattern);
@@ -251,8 +251,10 @@ function extractFormFieldsFromText(text) {
         }
     }
 
-    // First try combined From-To pattern (very reliable when present)
-    const combinedFromTo = text.match(/travel from\s+([A-Z\s().]+?)\s+to\s+([A-Z\s().]+?)(?:\s+on|\s+at|\s+[\d()]|$)/i);
+    // First try combined From-To pattern (preserve complete multi-word station names)
+    const combinedFromTo = text.match(
+        /\btravel\s+from\s+(.+?)\s+\bto\b\s+(.+?)(?=\s+(?:on\s+discharge|on\/|on\b|at\b|after\b|for\b|during\b)|\s*\*\*|\r?\n|$)/i
+    );
     if (combinedFromTo) {
         data.fromStation = combinedFromTo[1].trim();
         data.toStation = combinedFromTo[2].trim();
@@ -261,8 +263,8 @@ function extractFormFieldsFromText(text) {
         // Fallback to individual patterns
         if (!data.fromStation) {
             const fromPatterns = [
-                /travel from\s+([A-Z][A-Z\s().]{2,30}?)\s+to\s+[A-Z]/i,
-                /from\s+([A-Z][A-Z\s().]{2,30}?)\s*\(?[Ss]tation\)?/i
+                /\btravel\s+from\s+(.+?)(?=\s+\bto\b)/i,
+                /\bfrom\s+([A-Za-z0-9][A-Za-z0-9\s.'&\/()-]+?)\s*\(?[Ss]tation\)?/i
             ];
             for (const pattern of fromPatterns) {
                 const match = text.match(pattern);
@@ -276,8 +278,8 @@ function extractFormFieldsFromText(text) {
 
         if (!data.toStation) {
             const toPatterns = [
-                /to\s+([A-Z][A-Z\s().]{2,30}?)\s+(?:on|at|discharge|[\d()]|$)/i,
-                /to\s+([A-Z][A-Z\s().]{2,30}?)\s*\(?[Ss]tation\)?(?:\s+on|\s+at|$)/i
+                /\btravel\s+from\s+.+?\s+\bto\b\s+(.+?)(?=\s+(?:on\s+discharge|on\/|on\b|at\b|after\b|discharge\b|for\b|during\b)|\s*\*\*|\r?\n|$)/i,
+                /\bto\s+([A-Za-z0-9][A-Za-z0-9\s.'&\/()-]+?)\s*\(?[Ss]tation\)?(?=\s+(?:on|at)\b|\r?\n|$)/i
             ];
             for (const pattern of toPatterns) {
                 const match = text.match(pattern);

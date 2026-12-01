@@ -4,16 +4,49 @@
  */
 
 /**
+ * Escape HTML special characters while preserving spaces and complete strings
+ */
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
  * Main function to create certificate and download as PDF
  */
 async function createCertificatePDF(formData) {
     // Create a new window with the certificate content
     const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+        throw new Error('Pop-up was blocked. Please allow pop-ups to print or save the certificate.');
+    }
+
+    const safeData = {
+        ...formData,
+        ncNumber: escapeHtml(formData.ncNumber),
+        diseaseType: escapeHtml(formData.diseaseType),
+        stationName: escapeHtml(formData.stationName),
+        railwayZone: escapeHtml(formData.railwayZone),
+        patientName: escapeHtml(formData.patientName),
+        fatherName: escapeHtml(formData.fatherName),
+        fromStation: escapeHtml(formData.fromStation),
+        toStation: escapeHtml(formData.toStation),
+        hospitalName: escapeHtml(formData.hospitalName),
+        age: escapeHtml(formData.age),
+        gender: escapeHtml(formData.gender),
+        place: escapeHtml(formData.place),
+        date: escapeHtml(formData.date)
+    };
 
     // Generate HTML content based on journey type
     const htmlContent = formData.journeyType === 'outward'
-        ? generateOutwardCertificate(formData)
-        : generateReturnCertificate(formData);
+        ? generateOutwardCertificate(safeData)
+        : generateReturnCertificate(safeData);
 
     // Write the HTML to the new window
     printWindow.document.write(htmlContent);
